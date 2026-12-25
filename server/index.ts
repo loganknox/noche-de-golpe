@@ -46,6 +46,7 @@ export async function startServer(o: { port?: number; host?: string; dist?: stri
     serveStatic(dist, req, res).catch(() => res.destroy());
   });
   const wss = new WebSocketServer({ server: http, path: '/ws', maxPayload: MAX_MESSAGE, perMessageDeflate: false });
+  wss.on('error', () => {}); // it repeats the errors of http, which are handled at listen
 
   const send = (c: Client, m: ServerMsg) => { if (c.ws.readyState === c.ws.OPEN) c.ws.send(JSON.stringify(m)); };
   const remove = (id: number) => { game.removePlayer(id); if (!game.humans) running = false; };
@@ -134,7 +135,10 @@ export async function startServer(o: { port?: number; host?: string; dist?: stri
     }
   }, 4);
 
-  await new Promise<void>((ok, fail) => { http.once('error', fail); http.listen(o.port ?? PORT, o.host ?? '127.0.0.1', () => { http.off('error', fail); ok(); }); });
+  await new Promise<void>((ok, fail) => {
+    const failed = (e: Error) => { clearInterval(loop); clearInterval(heartbeat); fail(e); };
+    http.once('error', failed); http.listen(o.port ?? PORT, o.host ?? '127.0.0.1', () => { http.off('error', failed); ok(); });
+  });
   return {
     game, http, port: (http.address() as AddressInfo).port,
     close: () => new Promise(done => {
