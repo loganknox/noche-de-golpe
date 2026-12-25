@@ -82,7 +82,7 @@ npm run dev          # client with hot reload
 
 The footage at the top comes from the real engine too: `scripts/film.py` records it.
 
-Noche de Golpe is a playable prototype.
+Noche de Golpe is a playable prototype, open source under the [MIT licence](LICENSE).
 
 <br>
 
