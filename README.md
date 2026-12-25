@@ -1,9 +1,9 @@
 <p align="center"><picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/poster.jpg">
-  <img src="docs/trailer.webp" alt="Noche de Golpe" width="100%">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/one-prompt-still.webp">
+  <img src="docs/one-prompt.webp" alt="1 PROMPT, in dots, turns into Noche de Golpe. Then the game: the crew walks in, drills the vault, holds the street, loses the police, blows up a car and splits the money." width="100%">
 </picture></p>
 
-<h3 align="center">A multiplayer bank heist that opens in a browser tab.<br>Every model, texture, sound and sign is made by code.</h3>
+<h3 align="center">One prompt made this multiplayer bank heist. It opens in a browser tab.<br>Every model, texture, sound and sign is made by code.</h3>
 
 <br>
 
@@ -68,7 +68,7 @@ npm run dev:server   # server with reload
 npm run dev          # client with hot reload
 ```
 
-The trailer comes from the real engine too: `scripts/film.py` records it and `scripts/film/` cuts it.
+The footage at the top comes from the real engine too: `scripts/film.py` records it.
 
 Noche de Golpe is a playable prototype.
 
