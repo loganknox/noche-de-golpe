@@ -1,0 +1,80 @@
+<p align="center"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/poster.jpg">
+  <img src="docs/trailer.webp" alt="Noche de Golpe" width="100%">
+</picture></p>
+
+<h3 align="center">A multiplayer bank heist that opens in a browser tab.<br>Every model, texture, sound and sign is made by code.</h3>
+
+<br>
+
+<img src="docs/teams.jpg" alt="Robbers drill, grab and get away. Cops sabotage, chase and arrest." width="100%">
+
+**Robbers** set the drill on the vault, hold the hall until it opens, fill their bags and drive $400,000 to the hideout.
+
+**Cops** switch off the drill, arrest the crew and keep the money from getting there before the seven minutes run out.
+
+A match has 8 seats. Bots take the empty ones, on foot and at the wheel.
+
+<br>
+
+## One city, one way out
+
+<img src="docs/map.svg" alt="Animated map: the crew drives from the bank to the hideout while the police follow from the station" width="100%">
+
+This map is drawn from [`shared/map.ts`](shared/map.ts), the same file the server uses for collisions and the client uses to build the streets.
+
+<br>
+
+## Play it
+
+You need Node.js 22.12 or later.
+
+```sh
+npm install
+npm run build
+npm start
+```
+
+Open http://127.0.0.1:8855. Phones get touch controls. The in-game text is in Spanish.
+
+| Key | On foot | In a car |
+|---|---|---|
+| <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> | Move | Accelerate, brake, steer |
+| Mouse | Look, shoot, aim with the right button | Look, shoot as a passenger |
+| Hold <kbd>E</kbd> | Drill, grab money, revive, arrest | |
+| <kbd>F</kbd> | Get in | Get out |
+| <kbd>Space</kbd> / <kbd>Shift</kbd> | Jump / run | Handbrake |
+| <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> / <kbd>R</kbd> / <kbd>G</kbd> | Change weapon / reload / drop the bag | |
+| <kbd>H</kbd> | | Horn and siren |
+| <kbd>Tab</kbd> / <kbd>Esc</kbd> | Scoreboard / pause | Scoreboard / pause |
+
+To play with other devices on your network, set `HOST=0.0.0.0`. `PORT` changes the port.
+
+<br>
+
+## Under the hood
+
+```mermaid
+flowchart LR
+  K[Player input] --> P[Client prediction]
+  P --> R[Three.js scene]
+  K -- WebSocket --> S[Server simulation, 60 Hz]
+  B[Bots] --> S
+  S -- snapshots, 20 Hz --> R
+```
+
+- **The server decides.** It runs the whole match and checks every message a client sends.
+- **Your own moves feel instant.** The client predicts them with the same physics and map code as the server.
+- **Dropping out is not the end.** Come back within 20 seconds and you get the same seat.
+
+[ARCHITECTURE.md](ARCHITECTURE.md) goes through the modules.
+
+```sh
+npm test             # server rules, full matches and the WebSocket layer
+npm run dev:server   # server with reload
+npm run dev          # client with hot reload
+```
+
+The trailer comes from the real engine too: `scripts/film.py` records it and `scripts/film/` cuts it.
+
+Noche de Golpe is a playable prototype.

@@ -1,0 +1,38 @@
+.pausebtn { display: none; }
+.touch { inset: 0; touch-action: none; pointer-events: auto; }
+.stick { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity .12s; pointer-events: none; }
+.stick::before { content: ""; position: absolute; inset: -58px; width: 116px; height: 116px; border-radius: 50%; border: 3px solid rgba(243, 236, 220, .55); background: rgba(9, 13, 21, .35); }
+.stick i { position: absolute; left: -27px; top: -27px; width: 54px; height: 54px; border-radius: 50%; background: var(--paper); } .stick.on { opacity: .9; } .stick.run::before { border-color: var(--me); box-shadow: 0 0 0 4px var(--me); }
+.tb { position: absolute; right: calc(var(--r) + var(--sr)); bottom: calc(var(--b) + var(--sb)); width: var(--s); height: var(--s); display: grid; place-items: center; padding: 0 !important; touch-action: none; background: rgba(9, 13, 21, .66) !important; color: var(--paper) !important; --cut: calc(var(--s) * .22);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
+.tb .i { width: 48%; height: 48%; } .tb.down { background: var(--paper) !important; color: var(--ink) !important; } .tb.latched { background: var(--me) !important; color: var(--ink) !important; }
+.tb.fire { --s: 80px; --r: 24px; --b: 50px; } .tb.aim { --s: 54px; --r: 37px; --b: 138px; } .tb.jump { --s: 54px; --r: 112px; --b: 20px; } .tb.reload { --s: 50px; --r: 112px; --b: 82px; }
+.tb.use { --s: 62px; --r: 176px; --b: 62px; background: var(--paper) !important; color: var(--ink) !important; } .tb.car { --s: 52px; --r: 99px; --b: 140px; }
+.tb.gas { --s: 84px; --r: 22px; --b: 40px; } .tb.back { --s: 62px; --r: 114px; --b: 24px; } .tb.back .i { transform: rotate(180deg); } .tb.hand { --s: 52px; --r: 38px; --b: 132px; } .tb.horn { --s: 48px; --r: 184px; --b: 24px; }
+
+/* thumbs own the bottom of the screen, so the HUD moves up */
+.touching .hud { --pad: 10px; font-size: 13px; }
+.touching .top { top: calc(8px + var(--st)); width: 22em; } .touching .strip { pointer-events: auto; min-height: 44px; } .touching .goal { padding: .5em .7em; } .touching .task { font-size: 1em; }
+.touching .banner { top: calc(96px + var(--st)); font-size: 1.5em; }
+.touching .map { top: calc(8px + var(--st)); bottom: auto; width: 8em; height: 8em; } .touching .vital { top: calc(8px + 8em + 3px + var(--st)); bottom: auto; width: 8em; height: 2em; padding: 0 .5em; } .touching .vital b { font-size: 1.2em; }
+.touching .bag { pointer-events: auto; cursor: pointer; left: calc(var(--pad) + var(--sl)); top: calc(8px + 10em + 6px + var(--st)); bottom: auto; height: 44px; padding: 0 .6em .15em; } .touching .bag b { font-size: 1.15em; } .touching .bag span { display: none; }
+.touching .pausebtn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; top: calc(8px + var(--st)); right: calc(10px + var(--sr)); background: var(--plate); pointer-events: auto; }
+.touching .arms { top: calc(8px + var(--st)); bottom: auto; right: calc(58px + var(--sr)); pointer-events: auto; cursor: pointer; } .touching .slots, .touching .slot { display: none; }
+.touching .gun, .touching .ammo { height: 44px; } .touching .gun { padding: 0 .5em; } .touching .gun .w { height: 1.9em; width: 5.3em; } .touching .ammo { min-width: 0; padding: 0 .5em; } .touching .ammo b { font-size: 1.9em; min-width: 1.05em; text-align: right; } .touching .ammo span { font-size: 1.1em; }
+.touching .note { grid-row: 2; }
+.touching .feed { top: calc(78px + var(--st)); font-size: .92em; } .touching .feed li:nth-child(n+4) { display: none; }
+.touching .dash, .touching .dash.solo { right: auto; left: 50%; transform: translateX(-50%); bottom: calc(8px + var(--sb)); width: 11em; padding: .4em .7em .5em; } .touching .dash > b { font-size: 2.4em; } .touching .rev { margin: .2em 0 .35em; height: .6em; }
+.touching .prompt { top: auto; bottom: calc(18px + var(--sb)); pointer-events: none; } .touching .prompt.quiet { display: none; } .touching .key b { display: none; } .touching .key { width: 2.1em; height: 2.1em; }
+.touching .ki { display: block; }
+.touching .card { font-size: 12px; padding: 1em 1.4em; } .touching .briefing { padding: 0 0 .9em; width: 22em; top: 50%; left: 50%; transform: translate(-50%, -50%); margin-top: 38px; font-size: 11.5px; } .touching .briefing h2 { font-size: 1.9em; } .touching .briefing ol { gap: .5em; padding-top: .8em; } .touching .briefing li b { font-size: 1.15em; }
+.touching .scores { gap: .5em; width: 44em; } .touching .scores td, .touching .scores th { padding-block: .16em; } .touching .end h2 { font-size: 2.9em; } .touching .awards { margin: .7em 0 !important; } .touching .awards li { padding: .35em .7em; }
+.touching .out { top: calc(100px + var(--st)); font-size: 12px; }
+
+@media (orientation: portrait) {
+  .touching .top { left: 10px; right: 62px; width: auto; transform: none; }
+  .touching .map { top: calc(98px + var(--st)); } .touching .vital { top: calc(101px + 8em + var(--st)); } .touching .bag { top: calc(104px + 10em + var(--st)); }
+  .touching .arms { top: calc(98px + var(--st)); right: calc(10px + var(--sr)); } .touching .feed { top: calc(170px + var(--st)); }
+  .touching .out { top: calc(290px + var(--st)); }
+  .touching .banner { top: 38%; font-size: 1.3em; } .touching .prompt { bottom: 236px; } .touching .briefing { margin-top: 0; }
+  .touching .dash, .touching .dash.solo { bottom: 210px; } .touching .scores { width: calc(100vw - 16px); padding: .8em; font-size: 11px; } .touching .end { width: calc(100vw - 16px); } .touching .awards li { grid-template-columns: 1.4em 1fr auto; } .touching .awards li span { grid-column: 2 / -1; } .touching .awards li .i { grid-row: span 2; }
+}
