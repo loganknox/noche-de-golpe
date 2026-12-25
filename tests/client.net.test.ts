@@ -28,3 +28,10 @@ test('coming back asks for the side the server gave', async () => {
   a.onclose(); vi.advanceTimersByTime(1500); Socket.all[1].onopen();
   expect(Socket.all[1].join.team).toBe('robbers');
 });
+test('the seat survives a reload but is not there for a duplicated tab to copy', async () => {
+  store.set('seat', 'x'); await connect(); const [a] = Socket.all;
+  expect(a.join.token).toBe('x'); expect(store.has('seat')).toBe(false);
+  a.get(welcome('y')); expect(store.has('seat')).toBe(false);
+  page.dispatchEvent(new Event('pagehide')); expect(store.get('seat')).toBe('y');
+  page.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true })); expect(store.has('seat')).toBe(false);
+});

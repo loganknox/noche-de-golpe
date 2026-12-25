@@ -123,8 +123,13 @@ export class Net {
 }
 
 /** Survives a reload of this tab, so a cut or an F5 gives the same player back. */
-function recall() { try { return sessionStorage.getItem('seat') ?? undefined; } catch { return undefined; } }
-function remember(token: string) { try { sessionStorage.setItem('seat', token); } catch { /* private mode: a cut then starts a new player */ } }
+let seat: string | undefined;
+const recall = () => seat, remember = (token: string) => { seat = token; };
+// Stored only while the page is away: a duplicated tab copies the storage, and two tabs with one seat throw each other out.
+const take = () => { try { seat = sessionStorage.getItem('seat') ?? seat; sessionStorage.removeItem('seat'); } catch { /* private mode: a reload then starts a new player */ } };
+take();
+addEventListener('pagehide', () => { try { if (seat) sessionStorage.setItem('seat', seat); } catch { /* as above */ } });
+addEventListener('pageshow', e => { if (e.persisted) take(); });
 
 function push<T>(m: Map<number, Timed<T>[]>, id: number, t: number, s: T) {
   let b = m.get(id); if (!b) m.set(id, b = []);
