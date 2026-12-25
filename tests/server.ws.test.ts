@@ -105,6 +105,14 @@ test('rubbish is ignored, a full game says so and a flood is cut off', { timeout
   for (const m of more) m.ws.close();
   await ninth.until(() => s.game.humans === 0);
 });
+test('a connection over the limit cannot take the server down', async () => {
+  const own = await startServer({ port: 0, dist: join(dir, 'dist'), game: { seed: 4 } }), url = `ws://127.0.0.1:${own.port}/ws`;
+  const all = Array.from({ length: 64 }, () => new WebSocket(url)); await Promise.all(all.map(w => new Promise(r => w.once('open', r))));
+  const extra = new WebSocket(url); extra.on('error', () => {}); extra.once('open', () => extra.send(Buffer.alloc(9000)));
+  await new Promise(r => extra.once('close', r)); await new Promise(r => setTimeout(r, 50));
+  expect((await fetch(`http://127.0.0.1:${own.port}/health`)).status).toBe(200);
+  await own.close();
+});
 test('message validation', () => {
   const one = (o: object) => parseMessage(JSON.stringify({ t: 'in', c: [{ seq: 1, mx: 0, mz: 0, yaw: 0, pitch: 0, b: 0, ...o }] }));
   expect(one({ mx: 99, pitch: 9, b: -1 })).toEqual({ t: 'in', c: [{ seq: 1, mx: 1, mz: 0, yaw: 0, pitch: 1.5, b: 4095 }] });
