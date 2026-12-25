@@ -90,6 +90,8 @@ export class Net {
     }
     this.lastSnapT = t;
     this.you = m.you; this.round = m.r;
+    // the side may have been full: coming back asks for the one we got, or it would count as changing sides
+    const me = this.players.get(this.myId); if (me && this.who) this.who.team = me.team;
     this.onSnap(m);
     for (const e of m.ev) this.onEvent(e);
   }
