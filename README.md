@@ -54,14 +54,7 @@ To play with other devices on your network, set `HOST=0.0.0.0`. `PORT` changes t
 
 ## Under the hood
 
-```mermaid
-flowchart LR
-  K[Player input] --> P[Client prediction]
-  P --> R[Three.js scene]
-  K -- WebSocket --> S[Server simulation, 60 Hz]
-  B[Bots] --> S
-  S -- snapshots, 20 Hz --> R
-```
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/flow-still.svg"><img src="docs/flow.svg" alt="Your input, bots and the other players go to one server that runs at 60 Hz and sends back positions, money and arrests." width="100%"></picture>
 
 - **The server decides.** It runs the whole match and checks every message a client sends.
 - **Your own moves feel instant.** The client predicts them with the same physics and map code as the server.
@@ -78,3 +71,7 @@ npm run dev          # client with hot reload
 The trailer comes from the real engine too: `scripts/film.py` records it and `scripts/film/` cuts it.
 
 Noche de Golpe is a playable prototype.
+
+<br>
+
+<a href="https://github.com/loganknox"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/sign-still.svg"><img src="docs/sign.svg" alt="Logan Knox" width="100%"></picture></a>
