@@ -113,6 +113,9 @@ test('a connection over the limit cannot take the server down', async () => {
   expect((await fetch(`http://127.0.0.1:${own.port}/health`)).status).toBe(200);
   await own.close();
 });
+test('a port in use is reported, not thrown', async () => {
+  await expect(startServer({ port: s.port, dist: join(dir, 'dist') })).rejects.toThrow(/EADDRINUSE/);
+});
 test('message validation', () => {
   const one = (o: object) => parseMessage(JSON.stringify({ t: 'in', c: [{ seq: 1, mx: 0, mz: 0, yaw: 0, pitch: 0, b: 0, ...o }] }));
   expect(one({ mx: 99, pitch: 9, b: -1 })).toEqual({ t: 'in', c: [{ seq: 1, mx: 1, mz: 0, yaw: 0, pitch: 1.5, b: 4095 }] });
