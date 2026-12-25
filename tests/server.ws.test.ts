@@ -116,6 +116,14 @@ test('a connection over the limit cannot take the server down', async () => {
 test('a port in use is reported, not thrown', async () => {
   await expect(startServer({ port: s.port, dist: join(dir, 'dist') })).rejects.toThrow(/EADDRINUSE/);
 });
+test('joining twice on one connection is no way out of jail', async () => {
+  const a = new Client(); await a.open(); a.send({ t: 'join', name: 'Ana', team: 'robbers' }); const id = await a.until(() => a.id);
+  Object.assign(s.game.players.get(id)!, { life: 'jailed', wakeAt: s.game.time + 99 });
+  await new Promise(r => setTimeout(r, 1600)); a.send({ t: 'join', name: 'Ana', team: 'cops' });
+  await a.until(() => a.got.filter(m => m.t === 'welcome').length === 2);
+  expect(a.id).toBe(id); expect(s.game.players.get(id)).toMatchObject({ life: 'jailed', team: 'robbers' });
+  a.ws.close(); await a.until(() => s.game.humans === 0);
+});
 test('message validation', () => {
   const one = (o: object) => parseMessage(JSON.stringify({ t: 'in', c: [{ seq: 1, mx: 0, mz: 0, yaw: 0, pitch: 0, b: 0, ...o }] }));
   expect(one({ mx: 99, pitch: 9, b: -1 })).toEqual({ t: 'in', c: [{ seq: 1, mx: 1, mz: 0, yaw: 0, pitch: 1.5, b: 4095 }] });

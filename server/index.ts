@@ -85,11 +85,11 @@ export async function startServer(o: { port?: number; host?: string; dist?: stri
         const now = performance.now();
         if (now - c.joinedAt < JOIN_EVERY_MS) return;
         c.joinedAt = now;
-        if (c.id) { game.removePlayer(c.id); c.id = 0; } // joining again changes name or team
-        let p = m.token ? reclaim(c, m.token) ?? null : null;
+        const own = c.id ? game.resume(c.id) : undefined; c.id = 0; // joining again changes name or team
+        let p = own ?? (m.token ? reclaim(c, m.token) ?? null : null);
         // changing sides is a new player, but nobody gets out of jail or off the ground that way
         if (p && p.life === 'alive' && (m.team !== 'auto' && m.team !== p.team || m.name !== p.name)) { game.removePlayer(p.id); p = null; }
-        c.token = p ? m.token! : randomUUID();
+        c.token = p ? own ? c.token : m.token! : randomUUID();
         if (!p) {
           if (!game.humans) game.reset(); // nobody was watching: start from the top
           p = game.addPlayer(m.name, m.team);
