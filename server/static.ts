@@ -3,6 +3,7 @@ import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
+import { pipeline } from 'node:stream';
 import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
 
@@ -48,5 +49,5 @@ export async function serveStatic(root: string, req: IncomingMessage, res: Serve
   });
   if (req.method === 'HEAD') { res.end(); return; }
   if (zip) { res.end(zip); return; }
-  createReadStream(file).on('error', () => res.destroy()).pipe(res);
+  pipeline(createReadStream(file), res, () => {}); // closes the file too when the browser leaves halfway
 }
