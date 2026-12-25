@@ -178,6 +178,12 @@ describe('combat', () => {
     r.protectUntil = 0; hurt(g, r, 200, c.id); run(g, DOWNED_SECONDS + 0.1); expect(r.life).toBe('dead');
     hurt(g, c, 200, r.id); expect(c.life).toBe('dead'); run(g, RESPAWN.cop + 0.1); expect(c.life).toBe('alive');
   });
+  test('nobody bleeds out in the hands of the medic', () => {
+    const g = liveGame(), r = join(g, 'robbers', 0, 24), m = join(g, 'robbers', 1, 24), c = join(g, 'cops', 30, 24);
+    hurt(g, r, 200, c.id); r.wakeAt = g.time + 1; act(g, m, { b: BTN.INTERACT }, HOLD.revive + 0.05); expect(r.life).toBe('alive');
+    r.protectUntil = 0; hurt(g, r, 200, c.id); r.wakeAt = g.time + 1;
+    act(g, m, { b: BTN.INTERACT }, 0.5); act(g, m, {}, 1.1); expect(r.life).toBe('dead'); // letting go starts the clock again
+  });
   const duel = (d = 15) => { const g = liveGame(), a = join(g, 'cops', 0, 24, Math.PI / 2), b = join(g, 'robbers', -d, 24); g.vehicles.forEach(v => { v.x += 500; }); return { g, a, b }; };
   /** yaw and pitch that put the crosshair on the chest */
   const aim = (d: number) => ({ yaw: Math.PI / 2 + Math.atan2(0.55, d), pitch: -Math.atan2(0.5, d) });
