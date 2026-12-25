@@ -36,11 +36,15 @@ export async function serveStatic(root: string, req: IncomingMessage, res: Serve
   if (path.includes('\0') || path.includes(':') || !file.startsWith(root + sep)) return say(res, 404, 'No encontrado');
   const info = await stat(file).catch(() => null);
   if (!info?.isFile()) return path === '/' ? say(res, 503, 'Falta compilar el juego: npm run build') : say(res, 404, 'No encontrado');
+  // weak, because the gzipped and the plain body share it
+  const etag = `W/"${info.size.toString(36)}-${Math.round(info.mtimeMs).toString(36)}"`;
+  const cache = { etag, vary: 'accept-encoding', 'cache-control': HASHED.test(file) ? 'public, max-age=31536000, immutable' : 'no-cache' };
+  const known = String(req.headers['if-none-match'] ?? '').split(',').map(t => t.trim());
+  if (known.includes(etag) || known.includes('*')) { res.writeHead(304, cache); res.end(); return; }
   const zip = TEXT.has(extname(file).toLowerCase()) && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? '')) ? await compressed(file, info.mtimeMs) : null;
   res.writeHead(200, {
-    ...(zip && { 'content-encoding': 'gzip' }), vary: 'accept-encoding',
+    ...cache, ...(zip && { 'content-encoding': 'gzip' }),
     'content-type': MIME[extname(file).toLowerCase()] ?? 'application/octet-stream', 'content-length': zip?.length ?? info.size, 'x-content-type-options': 'nosniff',
-    'cache-control': HASHED.test(file) ? 'public, max-age=31536000, immutable' : 'no-cache',
   });
   if (req.method === 'HEAD') { res.end(); return; }
   if (zip) { res.end(zip); return; }

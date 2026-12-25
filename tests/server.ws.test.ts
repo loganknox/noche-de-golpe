@@ -45,6 +45,14 @@ test('static files, health and paths outside dist', async () => {
     const r = await raw(p); expect(r, p).toMatch(/^HTTP\/1.1 40[04]/); expect(r).not.toContain('\r\nno');
   }
 });
+test('a file the browser already has is not sent again until it changes', async () => {
+  const url = `http://127.0.0.1:${s.port}/`, get = (tag?: string) => fetch(url, { headers: tag ? { 'if-none-match': tag } : {} });
+  const first = await get(), tag = first.headers.get('etag')!; expect(tag).toMatch(/^W\/".+"$/);
+  const again = await get(`"other", ${tag}`); expect(again.status).toBe(304); expect(await again.text()).toBe(''); expect(again.headers.get('cache-control')).toBe('no-cache');
+  expect((await get('"other"')).status).toBe(200);
+  writeFileSync(join(dir, 'dist/index.html'), '<p>hola otra vez</p>');
+  const changed = await get(tag); expect(changed.status).toBe(200); expect(await changed.text()).toContain('otra vez');
+});
 test('join, snapshots at 20 Hz, movement, ack, ping and leaving', async () => {
   const a = new Client(); await a.open();
   await new Promise(r => setTimeout(r, 100)); expect(s.game.tick).toBe(0); // paused until somebody plays
