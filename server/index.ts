@@ -63,11 +63,11 @@ export async function startServer(o: { port?: number; host?: string; dist?: stri
   };
 
   wss.on('connection', (ws, req) => {
+    ws.on('error', () => ws.terminate()); // before anything else: an error nobody listens to ends the process
     if (clients.size >= MAX_SOCKETS) { ws.close(1013); return; }
     req.socket.setNoDelay(true);
     const c: Client = { ws, id: 0, misses: 0, since: performance.now(), joinedAt: -1e9, token: '', tokens: MAX_RATE, missed: false };
     clients.add(c);
-    ws.on('error', () => ws.terminate());
     ws.on('close', () => { clients.delete(c); part(c); });
     ws.on('pong', data => {
       c.misses = 0;
