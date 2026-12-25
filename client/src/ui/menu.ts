@@ -3,7 +3,7 @@ import type { Settings, UICallbacks } from '../contracts.ts';
 import type { Team } from '../../../shared/types.ts';
 import { add, el, say } from './dom.ts';
 import { icon, type IconId } from './icons.ts';
-import { controlsPanel, loadName, saveName, settingsForm } from './settings.ts';
+import { controlsPanel, guestName, loadName, saveName, settingsForm } from './settings.ts';
 
 type Pick = Team | 'auto';
 const TEAMS: [Pick, string, IconId, string][] = [
@@ -44,7 +44,7 @@ export function createMenu(root: HTMLElement, settings: Settings, cb: UICallback
   form.onsubmit = e => {
     e.preventDefault(); if (busy) return;
     const v = name.value.trim().replace(/\s+/g, ' '); saveName(v); (document.activeElement as HTMLElement)?.blur();
-    cb.onPlay(v || `Invitado ${10 + Math.floor(Math.random() * 90)}`, pick);
+    cb.onPlay(v || guestName(), pick);
   };
   const foot = add(menu, 'nav', 'foot');
 

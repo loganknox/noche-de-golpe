@@ -8,6 +8,15 @@ const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } ca
 export const loadName = () => read(NAME) ?? '';
 export const saveName = (v: string) => write(NAME, v);
 
+let guest = '';
+/** One name per tab: another one after a reload would count as a new player. */
+export function guestName() {
+  try { guest ||= sessionStorage.getItem('ndg.guest') ?? ''; } catch { /* private mode */ }
+  guest ||= `Invitado ${10 + Math.floor(Math.random() * 90)}`;
+  try { sessionStorage.setItem('ndg.guest', guest); } catch { /* private mode: kept until the next reload */ }
+  return guest;
+}
+
 export function loadSettings(): Settings {
   const phone = matchMedia('(pointer: coarse)').matches;
   const s: Settings = { quality: phone ? 'low' : 'high', sensitivity: 1, volume: 0.7, invertY: false };
