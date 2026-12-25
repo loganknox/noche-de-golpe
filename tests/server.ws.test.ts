@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, beforeAll, expect, test } from 'vitest';
+import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { WebSocket } from 'ws';
 import type { ClientMsg, ServerMsg } from '../shared/types.ts';
 import { readPort, startServer, type GameServer } from '../server/index.ts';
@@ -127,6 +127,12 @@ test('joining twice on one connection is no way out of jail', async () => {
 test('PORT is read strictly', () => {
   expect([undefined, '', '0', '3000'].map(readPort)).toEqual([8855, 8855, 0, 3000]);
   for (const bad of ['88o0', '70000', '-1', '1.5']) expect(() => readPort(bad)).toThrow(bad);
+});
+test('a closed server leaves no seat timers behind', async () => {
+  const own = await startServer({ port: 0, dist: join(dir, 'dist'), game: { seed: 4 }, keepSeatMs: 50 }), ws = new WebSocket(`ws://127.0.0.1:${own.port}/ws`);
+  await new Promise(r => ws.once('open', r)); ws.send(JSON.stringify({ t: 'join', name: 'Ana', team: 'auto' })); await new Promise(r => ws.once('message', r));
+  const gone = vi.spyOn(own.game, 'removePlayer'); await own.close(); await new Promise(r => setTimeout(r, 150));
+  expect(gone).not.toHaveBeenCalled();
 });
 test('message validation', () => {
   const one = (o: object) => parseMessage(JSON.stringify({ t: 'in', c: [{ seq: 1, mx: 0, mz: 0, yaw: 0, pitch: 0, b: 0, ...o }] }));

@@ -30,7 +30,7 @@ export async function startServer(o: { port?: number; host?: string; dist?: stri
   const game = new Game({ seed: Date.now() >>> 0, ...o.game });
   const dist = resolve(o.dist ?? resolve(import.meta.dirname, '../dist'));
   const clients = new Set<Client>(), started = Date.now();
-  let running = false, busy = 0;
+  let running = false, busy = 0, closing = false;
   /** players without a socket, by session token */
   const away = new Map<string, { id: number; timer: NodeJS.Timeout }>();
 
@@ -51,7 +51,7 @@ export async function startServer(o: { port?: number; host?: string; dist?: stri
   const send = (c: Client, m: ServerMsg) => { if (c.ws.readyState === c.ws.OPEN) c.ws.send(JSON.stringify(m)); };
   const remove = (id: number) => { game.removePlayer(id); if (!game.humans) running = false; };
   const part = (c: Client) => {
-    if (!c.id) return;
+    if (!c.id || closing) return;
     const { id, token } = c; c.id = 0;
     away.set(token, { id, timer: setTimeout(() => { away.delete(token); remove(id); }, o.keepSeatMs ?? KEEP_SEAT_MS) });
   };
@@ -142,6 +142,7 @@ export async function startServer(o: { port?: number; host?: string; dist?: stri
   return {
     game, http, port: (http.address() as AddressInfo).port,
     close: () => new Promise(done => {
+      closing = true;
       clearInterval(loop); clearInterval(heartbeat); for (const a of away.values()) clearTimeout(a.timer);
       for (const c of clients) c.ws.terminate();
       wss.close(); http.close(() => done()); http.closeAllConnections();
