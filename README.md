@@ -41,14 +41,21 @@ Open http://127.0.0.1:8855. Phones get touch controls. The in-game text is in Sp
 |---|---|---|
 | <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> | Move | Accelerate, brake, steer |
 | Mouse | Look, shoot, aim with the right button | Look, shoot as a passenger |
-| Hold <kbd>E</kbd> | Drill, grab money, revive, arrest | |
+| Hold <kbd>E</kbd> | Drill, sabotage, grab or deliver money, revive, arrest | Deliver money at the hideout |
 | <kbd>F</kbd> | Get in | Get out |
 | <kbd>Space</kbd> / <kbd>Shift</kbd> | Jump / run | Handbrake |
 | <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> / <kbd>R</kbd> / <kbd>G</kbd> | Change weapon / reload / drop the bag | |
 | <kbd>H</kbd> | | Horn and siren |
 | <kbd>Tab</kbd> / <kbd>Esc</kbd> | Scoreboard / pause | Scoreboard / pause |
 
-To play with other devices on your network, set `HOST=0.0.0.0`. `PORT` changes the port.
+To play with other devices on your network, start it like this and open `http://<your computer's IP>:8855` on them:
+
+```sh
+HOST=0.0.0.0 npm start                # macOS, Linux
+$env:HOST='0.0.0.0'; npm start        # Windows PowerShell
+```
+
+`PORT` changes the port.
 
 <br>
 
@@ -63,7 +70,12 @@ To play with other devices on your network, set `HOST=0.0.0.0`. `PORT` changes t
 [ARCHITECTURE.md](ARCHITECTURE.md) goes through the modules.
 
 ```sh
-npm test             # server rules, full matches and the WebSocket layer
+npm test   # server rules, full matches and the WebSocket layer
+```
+
+To work on it, run these in two terminals and open http://127.0.0.1:5188:
+
+```sh
 npm run dev:server   # server with reload
 npm run dev          # client with hot reload
 ```
