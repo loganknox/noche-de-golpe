@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { WebSocket } from 'ws';
 import type { ClientMsg, ServerMsg } from '../shared/types.ts';
-import { startServer, type GameServer } from '../server/index.ts';
+import { readPort, startServer, type GameServer } from '../server/index.ts';
 import { cleanName, parseMessage } from '../server/validate.ts';
 
 let s: GameServer, dir: string;
@@ -123,6 +123,10 @@ test('joining twice on one connection is no way out of jail', async () => {
   await a.until(() => a.got.filter(m => m.t === 'welcome').length === 2);
   expect(a.id).toBe(id); expect(s.game.players.get(id)).toMatchObject({ life: 'jailed', team: 'robbers' });
   a.ws.close(); await a.until(() => s.game.humans === 0);
+});
+test('PORT is read strictly', () => {
+  expect([undefined, '', '0', '3000'].map(readPort)).toEqual([8855, 8855, 0, 3000]);
+  for (const bad of ['88o0', '70000', '-1', '1.5']) expect(() => readPort(bad)).toThrow(bad);
 });
 test('message validation', () => {
   const one = (o: object) => parseMessage(JSON.stringify({ t: 'in', c: [{ seq: 1, mx: 0, mz: 0, yaw: 0, pitch: 0, b: 0, ...o }] }));

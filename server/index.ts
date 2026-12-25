@@ -149,9 +149,17 @@ export async function startServer(o: { port?: number; host?: string; dist?: stri
   };
 }
 
+/** What PORT says. A typo is an error, not the default. */
+export function readPort(v: string | undefined) {
+  if (!v?.trim()) return PORT;
+  const n = Number(v);
+  if (!Number.isInteger(n) || n < 0 || n > 65535) throw new Error(`PORT no válido: ${v}`);
+  return n;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const port = Number(process.env.PORT) || PORT, host = process.env.HOST || '127.0.0.1';
-  startServer({ port, host }).then(
+  const host = process.env.HOST || '127.0.0.1';
+  Promise.resolve().then(() => startServer({ port: readPort(process.env.PORT), host })).then(
     s => {
       console.log(`Noche de Golpe en http://${host}:${s.port}`);
       const stop = () => { void s.close().then(() => process.exit(0)); };
