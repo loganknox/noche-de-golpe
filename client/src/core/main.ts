@@ -20,7 +20,16 @@ const params = new URLSearchParams(location.search);
 const canvas = document.querySelector<HTMLCanvasElement>('#view')!;
 (window as any).__ready = false;
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
+function createRenderer() {
+  try { return new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }); } catch (e) {
+    const p = document.createElement('p'); p.setAttribute('role', 'alert');
+    p.textContent = 'Tu navegador no puede mostrar el juego porque WebGL 2 no está disponible. Activa la aceleración por hardware en sus ajustes o prueba con otro navegador.';
+    p.style.cssText = 'max-width:34rem;margin:0 auto;padding:30vh 1.5rem 0;color:#e9eef7;font:1.125rem/1.5 system-ui,sans-serif;text-align:center';
+    document.querySelector('#ui')!.append(p);
+    throw e;
+  }
+}
+const renderer = createRenderer();
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(66, 1, 0.1, 900);
 scene.add(camera);
