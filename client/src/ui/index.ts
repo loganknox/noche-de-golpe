@@ -56,7 +56,12 @@ export function createUI(root: HTMLElement, cb: UICallbacks): UI {
     showPause,
     get paused() { return menu.paused; },
     setConnection(s) {
-      if (s === 'full') { ui.showMenu('El servidor está lleno. Entrarás en cuanto quede un hueco.'); joining = true; if (document.pointerLockElement) document.exitPointerLock(); return; }
+      if (s === 'full') {
+        const text = 'El servidor está lleno. Entrarás en cuanto quede un hueco.';
+        if (menu.open) { menu.status(text); joining = true; return; } // it asks again every few seconds: leave open sheets alone
+        ui.showMenu(text); joining = true; if (document.pointerLockElement) document.exitPointerLock();
+        return;
+      }
       if (s === 'ok') { showLost(false); if (!inGame && joining) ui.showGame(); else if (menu.open) menu.status(''); return; }
       if (inGame) { if (s === 'lost') { showLost(true); showLoading(false); } } else menu.status(s === 'lost' ? 'Sin conexión con el servidor. Reintentando' : 'Conectando con la ciudad', joining && s === 'connecting');
     },
