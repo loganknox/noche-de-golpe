@@ -1,10 +1,14 @@
 // WebSocket link plus the snapshot buffers that remote entities are interpolated from.
 import { INTERP_MS, SIM_DT } from '../../../shared/constants.ts';
+import { SoloLink } from './solo.ts';
 import type { ClientMsg, GameEvent, InputCmd, PlayerSnap, RoundSnap, ServerMsg, Team, VehicleSnap, YouSnap } from '../../../shared/types.ts';
 
 type Snap = Extract<ServerMsg, { t: 's' }>;
 interface Timed<T> { t: number; s: T }
 const KEEP_MS = 1000;
+type Link = WebSocket | SoloLink;
+/** the demo build, see vite.config.ts */
+export const SOLO = import.meta.env.MODE === 'solo';
 
 export type LinkState = 'idle' | 'connecting' | 'ok' | 'lost' | 'full';
 
@@ -20,7 +24,7 @@ export class Net {
   onSnap: (s: Snap) => void = () => {};
   onEvent: (e: GameEvent) => void = () => {};
 
-  private ws: WebSocket | null = null;
+  private ws: Link | null = null;
   private who: { name: string; team: Team | 'auto' } | null = null;
   private pBuf = new Map<number, Timed<PlayerSnap>[]>();
   private vBuf = new Map<number, Timed<VehicleSnap>[]>();
@@ -39,7 +43,7 @@ export class Net {
     clearTimeout(this.retry); clearInterval(this.pinger);
     const old = this.ws; this.ws = null; old?.close();
     this.set('connecting');
-    const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+    const ws: Link = SOLO ? new SoloLink() : new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
     this.ws = ws;
     ws.onopen = () => {
       this.send({ t: 'join', ...this.who!, token: recall() });
@@ -51,17 +55,17 @@ export class Net {
         this.send({ t: 'ping', at: now });
       }, 1000);
     };
-    ws.onmessage = m => { if (this.ws === ws) this.receive(JSON.parse(m.data as string) as ServerMsg); };
+    ws.onmessage = (m: { data: unknown }) => { if (this.ws === ws) this.receive(JSON.parse(m.data as string) as ServerMsg); };
     ws.onclose = () => this.lost(ws);
   }
-  private lost(ws: WebSocket) {
+  private lost(ws: Link) {
     if (this.ws !== ws) return;
     clearInterval(this.pinger);
     this.ws = null; ws.close();
     if (this.state !== 'full') this.set('lost');
     if (this.who) this.retry = window.setTimeout(() => this.open(), this.state === 'full' ? 5000 : 1500);
   }
-  private send(m: ClientMsg) { if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(m)); }
+  private send(m: ClientMsg) { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(m)); }
   sendInputs(c: InputCmd[]) { this.send({ t: 'in', c }); }
 
   private receive(m: ServerMsg) {

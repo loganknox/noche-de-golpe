@@ -71,6 +71,9 @@ export function createMenu(root: HTMLElement, settings: Settings, cb: UICallback
   for (const nav of [foot, pfoot]) for (const [k, t, ic] of [['settings', 'Ajustes', 'gear'], ['controls', 'Controles', 'pad']] as const) {
     const b = add(nav, 'button', 'ghost', icon(ic) + t); b.type = 'button'; b.onclick = () => openSheet(k, b);
   }
+  if (import.meta.env.MODE === 'solo') {
+    const code = add(foot, 'a', 'ghost', icon('star') + 'Código en GitHub'); code.href = 'https://github.com/loganknox/noche-de-golpe';
+  }
   const quit = add(pfoot, 'button', 'ghost', icon('exit') + 'Salir al menú'); quit.type = 'button'; quit.onclick = () => location.reload();
   addEventListener('keydown', e => {
     if (e.code !== 'Escape' || sheet.hidden) return;
