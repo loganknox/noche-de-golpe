@@ -65,6 +65,7 @@
 .status { min-height: 1.4em; color: var(--paper); }
 .foot { position: absolute; bottom: calc(18px + var(--sb)); display: flex; flex-wrap: wrap; gap: 8px; max-width: none !important; width: auto !important; }
 .ghost { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; padding: 0 .95em 0 .8em !important; background: #18212f !important; color: var(--paper) !important; white-space: nowrap; }
+a.ghost { text-decoration: none; }
 .ghost:hover { background: #26314a !important; } .ghost:focus-visible { outline: 2px solid var(--paper); outline-offset: -4px; }
 .pause { background: rgba(5, 8, 14, .66); --go: var(--paper); }
 .big { font: 400 clamp(56px, 13vh, 120px)/.9 var(--face); } .acts { max-width: 18rem !important; }

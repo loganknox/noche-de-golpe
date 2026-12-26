@@ -5,6 +5,8 @@
 
 <h3 align="center">One prompt made this multiplayer bank heist. It opens in a browser tab.<br>Every model, texture, sound and sign is made by code.</h3>
 
+<h3 align="center"><a href="https://loganknox.github.io/noche-de-golpe/">Play it now in your browser</a></h3>
+
 <br>
 
 <img src="docs/teams.jpg" alt="Robbers drill, grab and get away. Cops sabotage, chase and arrest." width="100%">
@@ -27,7 +29,9 @@ This map is drawn from [`shared/map.ts`](shared/map.ts), the same file the serve
 
 ## Play it
 
-You need Node.js 22.12 or later.
+[**Open the demo**](https://loganknox.github.io/noche-de-golpe/) and play against bots. There is nothing to install and no server: the match runs in your own browser tab. Phones get touch controls. The in-game text is in Spanish.
+
+To play with other people, run the server. You need Node.js 22.12 or later.
 
 ```sh
 npm install
@@ -35,7 +39,7 @@ npm run build
 npm start
 ```
 
-Open http://127.0.0.1:8855. Phones get touch controls. The in-game text is in Spanish.
+Open http://127.0.0.1:8855.
 
 | Key | On foot | In a car |
 |---|---|---|
@@ -79,6 +83,8 @@ To work on it, run these in two terminals and open http://127.0.0.1:5188:
 npm run dev:server   # server with reload
 npm run dev          # client with hot reload
 ```
+
+`npm run build:demo` builds the serverless demo into `dist-demo/`. Every push to `main` publishes it.
 
 The footage at the top comes from the real engine too: `scripts/film.py` records it.
 
